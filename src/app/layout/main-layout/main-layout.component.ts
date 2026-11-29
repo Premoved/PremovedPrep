@@ -13,6 +13,7 @@ import { DesktopAppLogoComponent } from '../../shared/logo/desktop-app-logo.comp
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { environment } from '../../../environments/environment';
 import { fitOnScreen } from '../../core/browser/menu-placement';
+import { UMBRELLA } from '../../core/config/umbrella';
 
 interface RailTooltip {
 	readonly text: string;
@@ -55,6 +56,8 @@ export class MainLayoutComponent {
 	readonly collapsed = signal(false);
 
 	readonly supportUrl = environment.supportUrl;
+
+	readonly umbrella = UMBRELLA;
 
 	readonly railTooltip = signal<RailTooltip | null>(null);
 

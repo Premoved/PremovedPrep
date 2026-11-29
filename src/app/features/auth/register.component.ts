@@ -8,6 +8,7 @@ import { BotCheck } from '../../core/captcha/bot-check';
 import { CaptchaAnswer } from '../../core/captcha/captcha.model';
 import { PasswordRevealDirective } from '../../shared/password-reveal/password-reveal.directive';
 import { FormValidationDirective } from '../../shared/form-validation/form-validation.directive';
+import { UMBRELLA } from '../../core/config/umbrella';
 
 // Must match the @Pattern on AuthDtos.RegisterRequest.
 const USERNAME_PATTERN = /^[A-Za-z0-9_-]+$/;
@@ -21,6 +22,7 @@ const USERNAME_PATTERN = /^[A-Za-z0-9_-]+$/;
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RegisterComponent {
+	readonly umbrella = UMBRELLA;
 	private readonly auth = inject(AuthService);
 	private readonly router = inject(Router);
 	private readonly notices = inject(NotificationService);

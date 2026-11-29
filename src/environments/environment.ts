@@ -5,6 +5,8 @@ export const environment = {
 	sourceCodeUrl: 'https://github.com/Premoved/PremovedPrep',
 	contactEmail: 'contact@premoved.com',
 	supportUrl: 'https://buymeacoffee.com/premoved',
+	// The Premoved umbrella (premoved.com account and terms): set only in environment.premoved.ts.
+	umbrella: null as null | { siteUrl: string; accountUrl: string; termsUrl: string; privacyUrl: string },
 	desktopApp: {
 		repoUrl: 'https://github.com/Premoved/PremovedPrep-App',
 		releasesUrl: 'https://github.com/Premoved/PremovedPrep-App/releases',

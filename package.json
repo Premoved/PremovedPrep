@@ -16,6 +16,7 @@
     "prestart": "npm run assets",
     "start": "ng serve",
     "build": "ng build",
+    "build:premoved": "ng build --configuration production,premoved",
     "postbuild": "node tools/collect-licenses.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",

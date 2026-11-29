@@ -304,17 +304,31 @@
 				</div>
 
 				<div class="support-row">
-					<a
-						class="source-link"
-						routerLink="/terms"
-						(mouseenter)="showRailTooltip($event)"
-						(mouseleave)="hideRailTooltip()"
-						(focus)="showRailTooltip($event)"
-						(blur)="hideRailTooltip()"
-					>
-						<ng-container [ngTemplateOutlet]="termsIcon"></ng-container>
-						<span class="nav-label">Terms</span>
-					</a>
+					@if (umbrella) {
+						<a
+							class="source-link"
+							[href]="umbrella.termsUrl"
+							(mouseenter)="showRailTooltip($event)"
+							(mouseleave)="hideRailTooltip()"
+							(focus)="showRailTooltip($event)"
+							(blur)="hideRailTooltip()"
+						>
+							<ng-container [ngTemplateOutlet]="termsIcon"></ng-container>
+							<span class="nav-label">Terms</span>
+						</a>
+					} @else {
+						<a
+							class="source-link"
+							routerLink="/terms"
+							(mouseenter)="showRailTooltip($event)"
+							(mouseleave)="hideRailTooltip()"
+							(focus)="showRailTooltip($event)"
+							(blur)="hideRailTooltip()"
+						>
+							<ng-container [ngTemplateOutlet]="termsIcon"></ng-container>
+							<span class="nav-label">Terms</span>
+						</a>
+					}
 					@if (supportUrl) {
 						<a
 							class="source-link"
@@ -338,7 +352,6 @@
 	<main class="content">
 		<router-outlet></router-outlet>
 	</main>
-
 </div>
 
 @if (drawerVisible()) {

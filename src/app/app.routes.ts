@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { HomeComponent } from './features/home/home.component';
 import { unsavedChangesGuard } from './core/guards/unsaved-changes.guard';
+import { umbrellaRedirect } from './core/config/umbrella';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 
 // Route `data` (e.g. `kind`, `color`) is bound automatically into matching component inputs.
@@ -134,11 +135,13 @@ export const routes: Routes = [
 
 			{
 				path: 'terms',
+				canActivate: [umbrellaRedirect('termsUrl')],
 				loadComponent: () => import('./features/legal/terms.component').then((m) => m.TermsComponent),
 				data: { title: 'Terms of service' },
 			},
 			{
 				path: 'privacy',
+				canActivate: [umbrellaRedirect('privacyUrl')],
 				loadComponent: () => import('./features/legal/privacy.component').then((m) => m.PrivacyComponent),
 				data: { title: 'Privacy policy' },
 			},

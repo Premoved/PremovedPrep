@@ -19,6 +19,7 @@ import { SettingsPreviewComponent } from './settings-preview.component';
 import { PasswordRevealDirective } from '../../shared/password-reveal/password-reveal.directive';
 import { RecoveryCodeComponent } from './recovery-code.component';
 import { environment } from '../../../environments/environment';
+import { UMBRELLA } from '../../core/config/umbrella';
 import { FormValidationDirective } from '../../shared/form-validation/form-validation.directive';
 
 const MIN_PASSWORD = 8;
@@ -53,6 +54,7 @@ const UNITS: readonly (readonly [Intl.RelativeTimeFormatUnit, number])[] = [
 export class SettingsPageComponent {
 	// The links at the end of the page: the only place for contact and the source code.
 	readonly contactEmail = environment.contactEmail;
+	readonly umbrella = UMBRELLA;
 	readonly sourceCodeUrl = environment.sourceCodeUrl;
 	readonly supportUrl = environment.supportUrl;
 
