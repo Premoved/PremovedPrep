@@ -11,8 +11,8 @@ interface IndexPage {
 	players: { fideId: number; name: string; games: number }[];
 }
 
-const API = 'https://api.premovedprep.com';
-const SITE = 'https://premovedprep.com';
+const API = 'https://api.premoved.com';
+const SITE = 'https://prep.premoved.com';
 
 // Twin of IndexablePlayerRepository.OFFERED. The backend caps it too; asking for more is harmless.
 const OFFERED = 5_000;

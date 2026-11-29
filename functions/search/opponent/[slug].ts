@@ -36,8 +36,8 @@ interface ResultGame {
 	eco: string | null;
 }
 
-const API = 'https://api.premovedprep.com';
-const SITE = 'https://premovedprep.com';
+const API = 'https://api.premoved.com';
+const SITE = 'https://prep.premoved.com';
 
 // Matches the HAVING clause in migration V20, which decides what the sitemap offers.
 const MIN_GAMES_TO_INDEX = 5;

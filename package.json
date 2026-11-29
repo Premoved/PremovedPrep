@@ -2,7 +2,7 @@
   "name": "premoved-prep-frontend",
   "version": "1.0.0",
   "description": "Chess preparation on the web: analysis board, opening archive, opponent research and repertoires.",
-  "homepage": "https://premovedprep.com",
+  "homepage": "https://prep.premoved.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Premoved/PremovedPrep.git"

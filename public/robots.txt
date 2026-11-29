@@ -21,4 +21,4 @@ Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /verify-email
 
-Sitemap: https://premovedprep.com/sitemap.xml
+Sitemap: https://prep.premoved.com/sitemap.xml
