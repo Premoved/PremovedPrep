@@ -95,7 +95,10 @@
               "sourceMap": true
             },
             "premoved": {
-              "index": "src/index.premoved.html",
+              "index": {
+                "input": "src/index.premoved.html",
+                "output": "index.html"
+              },
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",

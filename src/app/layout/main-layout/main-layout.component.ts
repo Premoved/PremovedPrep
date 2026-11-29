@@ -14,6 +14,9 @@ import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dial
 import { environment } from '../../../environments/environment';
 import { fitOnScreen } from '../../core/browser/menu-placement';
 import { UMBRELLA } from '../../core/config/umbrella';
+import { SessionService } from '../../core/auth/session.service';
+import { UnlockPrompt } from '../../core/auth/unlock-prompt.service';
+import { UnlockBarComponent } from '../unlock-bar/unlock-bar.component';
 
 interface RailTooltip {
 	readonly text: string;
@@ -33,6 +36,7 @@ const NAV_MENU_FOOTPRINT = { width: 176, height: 44 };
 	selector: 'app-main-layout',
 	standalone: true,
 	imports: [
+		UnlockBarComponent,
 		NgTemplateOutlet,
 		RouterLink,
 		RouterLinkActive,
@@ -50,6 +54,8 @@ const NAV_MENU_FOOTPRINT = { width: 176, height: 44 };
 })
 export class MainLayoutComponent {
 	readonly auth = inject(AuthService);
+	readonly locked = inject(SessionService).locked;
+	readonly unlockPrompt = inject(UnlockPrompt);
 	readonly theme = inject(ThemeService);
 	readonly viewport = inject(ViewportService);
 	private readonly router = inject(Router);
