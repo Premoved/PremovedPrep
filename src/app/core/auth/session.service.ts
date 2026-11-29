@@ -98,9 +98,9 @@ export class SessionService {
 		} catch (error) {
 			if (error instanceof HttpErrorResponse && error.status === 401) {
 				this._locked.set(null);
-				throw new Error('Your session has ended. Log in again.');
+				throw new Error('Your session has ended. Log in again.', { cause: error });
 			}
-			throw new Error('Check your connection and try again.');
+			throw new Error('Check your connection and try again.', { cause: error });
 		}
 
 		storeAccessToken(response.token, response.expiresInSeconds);
@@ -114,9 +114,9 @@ export class SessionService {
 		} catch (error) {
 			clearAccessToken();
 			if (error instanceof HttpErrorResponse) {
-				throw new Error('Check your connection and try again.');
+				throw new Error('Check your connection and try again.', { cause: error });
 			}
-			throw new Error(kind === 'password' ? 'Incorrect password' : 'Incorrect Recovery Code');
+			throw new Error(kind === 'password' ? 'Incorrect password' : 'Incorrect Recovery Code', { cause: error });
 		}
 
 		this._locked.set(null);
