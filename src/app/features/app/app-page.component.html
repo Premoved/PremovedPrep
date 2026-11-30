@@ -10,9 +10,7 @@
 		</div>
 	</header>
 
-	@if (!auth.isLoggedIn()) {
-		<app-signed-out-notice />
-	} @else if (showContent()) {
+	@if (showContent()) {
 		<section class="download">
 			<p class="eyebrow">Download</p>
 			<div class="builds">
@@ -68,7 +66,7 @@
 				</figure>
 			</div>
 		}
-	} @else {
+	} @else if (stage() !== null) {
 		<div class="card">
 			<h2>Coming soon...</h2>
 			<p>The app is currently under development.</p>

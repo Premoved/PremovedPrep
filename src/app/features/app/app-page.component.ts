@@ -9,7 +9,6 @@ import {
 	untracked,
 } from '@angular/core';
 import { DesktopAppLogoComponent } from '../../shared/logo/desktop-app-logo.component';
-import { SignedOutNoticeComponent } from '../../shared/signed-out/signed-out-notice.component';
 import { AuthService } from '../../core/services/auth.service';
 import { DesktopAppApiService } from '../../core/services/desktop-app.service';
 import { AppStage, DesktopAppAccess } from '../../core/models/user.model';
@@ -29,14 +28,14 @@ interface Showcase {
 
 @Component({
 	selector: 'app-app-page',
-	imports: [DesktopAppLogoComponent, SignedOutNoticeComponent],
+	imports: [DesktopAppLogoComponent],
 	templateUrl: './app-page.component.html',
 	styleUrl: './app-page.component.scss',
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppPageComponent {
 	private readonly api = inject(DesktopAppApiService);
-	readonly auth = inject(AuthService);
+	private readonly auth = inject(AuthService);
 
 	readonly stage = signal<AppStage | null>(null);
 	readonly access = signal<DesktopAppAccess | null>(null);
@@ -59,6 +58,8 @@ export class AppPageComponent {
 	readonly released = computed(() => (this.access()?.stage ?? this.stage()) === 'LAUNCHED');
 	readonly mayDownload = computed(() => this.access()?.allowed === true);
 
+	// Downloads are open to everyone once the app is launched, signed in or not; before that, only to the
+	// accounts allowed to try it.
 	readonly showContent = computed(() => this.released() || this.mayDownload());
 
 	readonly showcase: readonly Showcase[] = [
@@ -93,7 +94,8 @@ export class AppPageComponent {
 	constructor() {
 		this.api.stage().subscribe({
 			next: (answer) => this.stage.set(answer.stage),
-			error: () => undefined,
+			// Unreachable: shown as not launched yet, rather than an empty page.
+			error: () => this.stage.set('PREVIEW'),
 		});
 
 		effect(() => {
