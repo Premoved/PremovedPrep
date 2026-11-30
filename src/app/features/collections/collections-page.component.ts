@@ -1,5 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	computed,
+	effect,
+	inject,
+	input,
+	linkedSignal,
+	signal,
+} from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { saveBlob } from '../../core/browser/download';
 import { ClipboardStore } from '../../core/services/clipboard.store';
 import { CollectionApiService } from '../../core/services/collection-api.service';
@@ -68,6 +77,7 @@ const MENU_FOOTPRINT = { width: 208, height: 132 };
 export class CollectionsPageComponent {
 	private readonly api = inject(CollectionApiService);
 	private readonly router = inject(Router);
+	private readonly route = inject(ActivatedRoute);
 	private readonly notify = inject(NotificationService);
 	private readonly confirmDialog = inject(ConfirmService);
 	private readonly clipboard = inject(ClipboardStore);
@@ -76,10 +86,12 @@ export class CollectionsPageComponent {
 	readonly kind = input.required<CollectionKind>();
 	readonly title = input('Collections');
 	readonly description = input('');
+	/** ?side=b in the address: the Black repertoire, so Back (in a collection, or the browser's) returns to it. */
+	readonly side = input<string | undefined>();
 
 	readonly icons = COLLECTION_ICONS;
 
-	readonly color = signal<RepertoireColor>('w');
+	readonly color = linkedSignal<RepertoireColor>(() => (this.side() === 'b' ? 'b' : 'w'));
 	readonly collections = signal<readonly CollectionSummary[]>([]);
 	readonly loading = signal(false);
 	readonly error = signal<string | null>(null);
@@ -196,6 +208,12 @@ export class CollectionsPageComponent {
 
 	switchColor(color: RepertoireColor): void {
 		this.color.set(color);
+		void this.router.navigate([], {
+			relativeTo: this.route,
+			queryParams: { side: color === 'b' ? 'b' : null },
+			queryParamsHandling: 'merge',
+			replaceUrl: true,
+		});
 	}
 
 	open(collection: CollectionSummary): void {
@@ -299,7 +317,11 @@ export class CollectionsPageComponent {
 	exportShelf(): void {
 		const ids = this.selectionInOrder();
 		this.api.exportArchive(this.kind(), this.requestColor(), ids).subscribe({
-			next: (blob) => saveBlob(blob, this.archiveName(ids.length)),
+			next: (blob) => {
+				const name = this.archiveName(ids.length);
+				saveBlob(blob, name);
+				this.notify.info(`Export ready: ${name}`);
+			},
 			error: (err: Error) => this.notify.error(err.message),
 		});
 	}
