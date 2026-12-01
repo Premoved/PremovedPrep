@@ -41,6 +41,7 @@ import { EngineStore } from './state/engine.store';
 import { TablebaseStore } from './state/tablebase.store';
 import { GameListStore } from './state/game-list.store';
 import { GamePreviewStore } from './state/game-preview.store';
+import { LineFollowStore } from './state/line-follow.store';
 import { MoveTreeStore } from './state/move-tree.store';
 import { OpeningExplorerStore } from './state/opening-explorer.store';
 import { ReportStore } from './state/report.store';
@@ -59,6 +60,7 @@ import { GameSequenceStore } from '../../core/services/game-sequence.store';
 		OpeningExplorerStore,
 		GameListStore,
 		GamePreviewStore,
+		LineFollowStore,
 		ReportStore,
 	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,6 +69,7 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 	private readonly engine = inject(EngineStore);
 	private readonly tree = inject(MoveTreeStore);
 	private readonly preview = inject(GamePreviewStore);
+	private readonly follow = inject(LineFollowStore);
 	private readonly explorer = inject(OpeningExplorerStore);
 	private readonly api = inject(OpeningExplorerService);
 	readonly viewport = inject(ViewportService);
@@ -334,11 +337,14 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 		});
 
 		effect(() => {
-			this.board()?.setAutoShapes([...this.engine.boardShapes(), ...this.report.boardShapes()]);
+			// A followed line shows other positions than the one the engine's arrows are for.
+			const engine = this.follow.isActive() ? [] : this.engine.boardShapes();
+			this.board()?.setAutoShapes([...engine, ...this.report.boardShapes()]);
 		});
 
 		effect(() => {
 			this.preview.tree();
+			this.follow.tree();
 			const board = this.board();
 			untracked(() => board?.refresh());
 		});
