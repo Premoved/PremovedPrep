@@ -64,6 +64,11 @@ export class AppPageComponent {
 
 	readonly showcase: readonly Showcase[] = [
 		{
+			title: 'Offline workstation',
+			text: 'Use the app without an account and completely offline with your own local resources.',
+			image: 'showcase/offline-workstation.webp',
+		},
+		{
 			title: 'Local Resources',
 			text: 'Select a local folder for saving your collections, use Stockfish or any other UCI engine you add, and index your own PGN databases on your computer.',
 			image: 'showcase/local-resources.webp',
@@ -72,11 +77,6 @@ export class AppPageComponent {
 			title: 'Cloud and local, kept in sync',
 			text: 'All your collections in one place. Choose which collections to keep in cloud, which to keep on your own computer, and which to keep synced between both.',
 			image: 'showcase/library.webp',
-		},
-		{
-			title: 'Offline workstation',
-			text: 'Use the app without an account and completely offline with your own local resources.',
-			image: 'showcase/offline-workstation.webp',
 		},
 		{
 			title: 'Prepare against opponents',
