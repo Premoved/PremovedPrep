@@ -66,7 +66,7 @@ export class AppPageComponent {
 		{
 			title: 'Offline workstation',
 			text: 'Use the app without an account and completely offline with your own local resources.',
-			image: 'showcase/offline-workstation.webp',
+			image: 'showcase/every-device.webp',
 		},
 		{
 			title: 'Local Resources',
