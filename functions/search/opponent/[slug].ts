@@ -81,9 +81,7 @@ export const onRequestGet: PagesFunction = async (context) => {
 	const canonical = `${SITE}/search/opponent/${slug}`;
 	const count = `${profile.archiveGames} game${profile.archiveGames === 1 ? '' : 's'}`;
 	const title = `${name} - chess games and preparation - PremovedPrep`;
-	const description =
-		`${count} by ${name} in the PremovedPrep archive: an all-in-one chess tool for analysis, ` +
-		`exploring database games, studying opponents and building repertoires.`;
+	const description = `${profile.archiveGames} chess game${profile.archiveGames === 1 ? '' : 's'} by ${name} in the PremovedPrep archive.`;
 
 	const shell = await context.env.ASSETS.fetch(new Request(new URL('/index.html', context.request.url).toString()));
 	if (!shell.ok) {
