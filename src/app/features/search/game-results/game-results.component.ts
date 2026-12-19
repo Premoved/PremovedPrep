@@ -139,7 +139,7 @@ export class GameResultsComponent {
 			return;
 		}
 
-		// A quarter of the screen, or a flick: distance alone would ignore a fast short swipe.
+		// A quarter of the screen or a flick: distance alone would ignore a quick short swipe.
 		if (travelled > window.innerHeight / 4 || (travelled / elapsed > 0.5 && travelled > 40)) {
 			this.closePreview();
 			return;
@@ -179,7 +179,7 @@ export class GameResultsComponent {
 		this.resetSheet();
 		this.selectedId.set(row.id);
 
-		// Guards against an older request's response landing after a newer selection.
+		// The previous game stays until the next arrives, so the board never shows empty.
 		const request = ++this.previewRequestId;
 		this.archive.game(row.id).subscribe({
 			next: (detail: GameDetail) => {
@@ -316,7 +316,6 @@ export class GameResultsComponent {
 	readonly handleOffset = signal<number | null>(null);
 	readonly handleActive = signal(false);
 
-	// On mobile the preview is a full-screen sheet; reserving its desktop width overflows the page.
 	readonly listGutterRight = computed(() =>
 		this.selectedId() !== null && !this.viewport.isMobile() ? this.previewWidth() + LIST_GUTTER_PX : LIST_GUTTER_PX,
 	);

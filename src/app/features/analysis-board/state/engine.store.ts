@@ -112,7 +112,6 @@ export class EngineStore {
 	}
 
 	setEnabled(enabled: boolean): void {
-		// The hidden solution must never reach the engine, whichever caller asks to enable it.
 		if (enabled && this.solutionHidden()) return;
 		this._enabled.set(enabled);
 	}
@@ -208,7 +207,6 @@ export class EngineStore {
 		this._depth.set(0);
 		this._status.set('searching');
 
-		// Infinity is a legal setting: search until something else stops it.
 		const seconds = this._settings().searchSeconds;
 		this.session.search(fen, Number.isFinite(seconds) ? seconds * 1000 : null);
 	}
@@ -263,7 +261,6 @@ function arrowFor(line: EngineLine, rank: number): DrawShape {
 	return {
 		orig: (move?.from ?? 'a1') as Key,
 		dest: (move?.to ?? 'a1') as Key,
-		// A brush of the engine's own, registered in ChessBoardComponent.
 		brush: 'engine',
 		modifiers: { lineWidth: ARROW_WIDTHS[Math.min(rank, ARROW_WIDTHS.length - 1)] },
 	};

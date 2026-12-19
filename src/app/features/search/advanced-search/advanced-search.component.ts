@@ -123,7 +123,7 @@ export class AdvancedSearchComponent {
 	private loadPreview(): void {
 		this.previewLoading.set(true);
 
-		// Guards against an older request's response landing after a newer preview load.
+		// An older response must not land after a newer preview load.
 		const request = ++this.previewRequestId;
 
 		this.api.recent(this.sort(), this.ascending()).subscribe({
@@ -326,7 +326,7 @@ export class AdvancedSearchComponent {
 		}
 		this.loading.set(true);
 
-		// Guards against an older request's response landing after a newer load.
+		// An older response must not land after a newer load.
 		const request = ++this.loadRequestId;
 
 		this.api.advanced(active, this.sort(), this.ascending(), this.page).subscribe({

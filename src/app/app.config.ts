@@ -15,7 +15,7 @@ export const appConfig: ApplicationConfig = {
 	providers: [
 		provideBrowserGlobalErrorListeners(),
 		provideRouter(routes, withComponentInputBinding(), withPreloading(PreloadAllModules)),
-		// errorInterceptor must be outer: otherwise authInterceptor's refreshed 401 never reaches it as an ApiError.
+		// errorInterceptor outermost: otherwise a refreshed 401 never reaches it as an ApiError.
 		provideHttpClient(withInterceptors([errorInterceptor, authInterceptor])),
 
 		provideAppInitializer(() => {

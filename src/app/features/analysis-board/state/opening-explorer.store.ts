@@ -20,7 +20,7 @@ export class OpeningExplorerStore {
 	private readonly _scope = signal<OpponentScope | null>(null);
 	readonly scope = this._scope.asReadonly();
 
-	// The archive's opening tree needs an account; an opponent's tree (Database Search) is open to everyone.
+	// The archive's opening tree needs an account; an opponent's tree is open to everyone.
 	readonly signedOut = computed(() => this._scope() === null && !this.auth.isLoggedIn());
 
 	private readonly _active = signal(false);
@@ -36,18 +36,17 @@ export class OpeningExplorerStore {
 
 	readonly isEmpty = computed(() => this._status() === 'ready' && this._data().moves.length === 0);
 
-	// Positions already fetched, so stepping back and forth does not re-query.
 	private readonly cache = new Map<string, OpeningTree>();
 	private static readonly CACHE_LIMIT = 200;
 
-	// Monotonic; only the newest request may write the signals above.
+	// Monotonic: only the newest request may write the signals above.
 	private requestId = 0;
 
 	private settle: ReturnType<typeof setTimeout> | null = null;
 
 	constructor() {
 		effect(() => {
-			// Read first and return early: a closed tab does not track the position.
+			// Read first: a closed tab must not track the position.
 			if (!this._active()) {
 				return;
 			}
@@ -94,7 +93,6 @@ export class OpeningExplorerStore {
 		this._status.set('loading');
 		this._error.set(null);
 
-		// A player's tree is computed, not looked up: stepping through moves asks only for where it stops.
 		if (this._scope()) {
 			this.settle = setTimeout(() => {
 				this.settle = null;

@@ -31,8 +31,7 @@ export class SearchPageComponent implements AfterViewInit {
 
 	constructor() {
 		// Re-sets the SSR title/description post-hydration so crawlers reading the rendered page match.
-		// The address follows the opponent on screen (see OpponentSearchComponent.writeUrl), so the
-		// title and canonical link follow it too.
+		// The address follows the opponent on screen (see writeUrl), and the title with it.
 		effect(() => {
 			const player = this.opponentSearch()?.profile();
 			if (!player) {
@@ -49,7 +48,7 @@ export class SearchPageComponent implements AfterViewInit {
 		});
 	}
 
-	// Read once, not reactive: an entry point, so a later search doesn't fight the URL on param changes.
+	// Read once: a later search must not fight the URL on param changes.
 	ngAfterViewInit(): void {
 		const slug = this.route.snapshot.paramMap.get('slug');
 		const fideId = slug === null ? null : fideIdFromSlug(slug);

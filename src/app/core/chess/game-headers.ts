@@ -11,11 +11,11 @@ export interface GameHeaders {
 	readonly date?: string;
 	readonly annotator?: string;
 	readonly timeControl?: string;
-	/** The time control as players say it ("90 min + 30 sec"); TimeControl is the same for software. */
+	/** As players say it ("90 min + 30 sec"); TimeControl is the same for software. */
 	readonly timeControlName?: string;
 	readonly termination?: string;
 	readonly variant?: string;
-	/** Every other tag the file carried, so copying or exporting gives back what came in. */
+	/** Every other tag, so copying or exporting gives back what came in. */
 	readonly extra?: Readonly<Record<string, string>>;
 }
 
@@ -23,8 +23,7 @@ export const NO_GAME_HEADERS: GameHeaders = {};
 
 const UNKNOWN_TAG = /^[?*.\s-]*$/;
 
-// Tags this file owns: the thirteen it models, plus three written from the position, not carried
-// over as-is (a stale FEN would turn a played game into a set-up one).
+// Written from the position, not carried over: a stale FEN would turn a played game into a setup.
 const OWN_TAGS = new Set([
 	'White',
 	'WhiteElo',
@@ -87,7 +86,6 @@ function extraTags(tags: Readonly<Record<string, string>>): Readonly<Record<stri
 	return Object.keys(extra).length > 0 ? extra : undefined;
 }
 
-/** Converts PGN's YYYY.MM.DD into the day-first form the header shows. */
 export function formatGameDate(date: string | undefined): string {
 	if (!date) return '';
 	const [year, month, day] = date.split('.');

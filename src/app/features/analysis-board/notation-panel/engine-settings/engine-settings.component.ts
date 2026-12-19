@@ -3,7 +3,6 @@ import { MAX_MULTI_PV, hashStepsFor } from '../../../../core/engine/engine-capab
 import { ENGINE_CATALOGUE } from '../../../../core/engine/engine-catalogue';
 import { EngineStore } from '../../state/engine.store';
 
-// A slider whose stops are a list rather than a range.
 interface StepSlider {
 	readonly index: number;
 	readonly max: number;

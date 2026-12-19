@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { NgTemplateOutlet } from '@angular/common';
 import { Block, parseNotices } from './markdown-notices';
 
-/** Renders licenses/THIRD-PARTY.md, which the build publishes beside the site, as a page rather than raw Markdown. */
+/** Renders licenses/THIRD-PARTY.md, published beside the site, as a page. */
 @Component({
 	selector: 'app-third-party',
 	standalone: true,

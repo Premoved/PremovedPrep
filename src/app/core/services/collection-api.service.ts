@@ -23,8 +23,7 @@ import { compareItems } from './item-sort';
 import { EMPTY_MAIN_LINE_PGN, ItemPayload, readPayload, writePayload } from './item-payload';
 import { buildZip } from '../browser/zip';
 
-// Encryption boundary: every PGN is sealed going out and every row opened coming in. There is no
-// path to /api/collections here that skips it.
+// Encryption boundary: PGNs are sealed going out and opened coming in; no path skips it.
 @Injectable({ providedIn: 'root' })
 export class CollectionApiService {
 	private readonly http = inject(HttpClient);
@@ -52,8 +51,6 @@ export class CollectionApiService {
 		name: string,
 		icon: string,
 		color?: RepertoireColor | null,
-		// False when importing a file that already holds theory, so the copy is not seeded with an
-		// empty main line in front of the real ones.
 		seedTrunk = true,
 	): Observable<CollectionSummary> {
 		return from(this.newFolderBody(kind, name, icon, color ?? null, seedTrunk)).pipe(
@@ -102,8 +99,6 @@ export class CollectionApiService {
 		return this.http.delete<void>(`${this.baseUrl}/${id}`);
 	}
 
-	// What each entry becomes on the new shelf, what a copy is called when the name is taken, and
-	// the empty trunk a repertoire needs are all decided here, since all three require reading.
 	transferCollections(
 		kind: CollectionKind,
 		color: RepertoireColor | null,
@@ -135,8 +130,6 @@ export class CollectionApiService {
 		return this.listDetails(collectionId).pipe(map((items) => sortItems(items, sort, ascending)));
 	}
 
-	// Public for the report, which builds its book from the trunks and needs the moves, not just
-	// the columns listItems throws away.
 	listDetails(collectionId: number): Observable<ItemDetail[]> {
 		return this.http
 			.get<ItemRow[]>(`${this.baseUrl}/${collectionId}/items`)
@@ -177,7 +170,6 @@ export class CollectionApiService {
 			.pipe(switchMap((rows) => from(this.openItems(rows))));
 	}
 
-	// Split into games in file order; an entry with no moves and no tags is dropped.
 	importPgn(collectionId: number, pgn: string, itemType?: ItemType): Observable<ImportResult> {
 		return this.get(collectionId).pipe(
 			switchMap((collection) => {
@@ -256,7 +248,6 @@ export class CollectionApiService {
 		);
 	}
 
-	// Same rule the server's fileName() used.
 	fileNameFor(name: string): string {
 		const cleaned = fileNameSafe(name.trim()).trim().slice(0, 80).trim();
 		return cleaned.length === 0 ? 'collection' : cleaned;
@@ -323,7 +314,6 @@ export class CollectionApiService {
 		return { ...row, name: await this.vault.open('collection-name', row.nameCipher) };
 	}
 
-	// Same rule as openItems: a bad row is dropped, a locked vault is rethrown.
 	private async openCollections(rows: readonly WireCollectionSummary[]): Promise<CollectionSummary[]> {
 		const opened: CollectionSummary[] = [];
 		for (const row of rows) {
@@ -410,7 +400,6 @@ function zipEntriesFor(collections: readonly CollectionSummary[], contents: read
 	});
 }
 
-// 'Sicilian', then 'Sicilian (2)', until the name is free. The server's freeName(), moved.
 function freeName(taken: ReadonlySet<string>, name: string): string {
 	if (!taken.has(name.toLowerCase())) {
 		return name;

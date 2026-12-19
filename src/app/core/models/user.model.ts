@@ -22,7 +22,7 @@ export interface ResetContext {
 	readonly vault: ResetVaultView;
 }
 
-/** `token` is the access token. The refresh token is a cookie no script can read. */
+// The refresh token is a cookie no script can read.
 export interface AuthResponse {
 	readonly token: string;
 	readonly expiresInSeconds: number;

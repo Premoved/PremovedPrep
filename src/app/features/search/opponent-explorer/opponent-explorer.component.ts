@@ -47,7 +47,6 @@ export class OpponentExplorerComponent {
 
 	readonly scope = input<OpponentScope | null>(null);
 
-	// False while the panel is kept alive but hidden behind another one.
 	readonly active = input(true);
 
 	/** A position asked for from elsewhere on the page, such as a card in the Advanced report. */

@@ -54,9 +54,7 @@ const RESULTS: readonly string[] = ['1-0', '1/2-1/2', '0-1', '*'];
 
 interface TimeControlChoice {
 	readonly name: string;
-	/** The PGN TimeControl it stands for; null for a name that cannot be read as one. */
 	readonly pgn: string | null;
-	// Saved by the user rather than one of FIDE's, which is what the marker in the list means.
 	readonly mine: boolean;
 }
 
@@ -104,15 +102,12 @@ export class GameFileDialogComponent {
 
 	readonly tcOpen = signal(false);
 
-	// True while a time control the list does not hold is being typed.
 	readonly tcOther = signal(false);
 
-	// What is typed in Custom…, kept apart from the game data until it is committed.
 	readonly tcTyped = signal('');
 
 	readonly typedPgn = computed(() => parseTimeControl(this.tcTyped()));
 
-	// FIDE's own time controls by category, then the ones the user saved.
 	readonly timeControlGroups = computed<readonly TimeControlGroup[]>(() => {
 		const groups: TimeControlGroup[] = TIME_CONTROL_CATEGORIES.map((category) => ({
 			label: category,
@@ -129,7 +124,6 @@ export class GameFileDialogComponent {
 		return groups;
 	});
 
-	// The game's own name for its time control, or the reading of its TimeControl.
 	readonly timeControlShown = computed(
 		() => timeControlLabel(this.draft()['timeControlName'], this.draft()['timeControl']) ?? '',
 	);
@@ -151,7 +145,6 @@ export class GameFileDialogComponent {
 	readonly itemType = signal<ItemType>(this.defaultTypeFor('LIBRARY'));
 	readonly types = computed(() => ITEM_TYPES_BY_KIND[this.kind()]);
 
-	// The same fields for every type: choosing a type changes what the entry does, not what it holds.
 	readonly draft = signal<Draft>(this.draftOf(this.tree.headers()));
 
 	readonly path = computed(() => {
@@ -169,7 +162,6 @@ export class GameFileDialogComponent {
 	readonly userName = computed(() => this.auth.currentUser()?.username ?? 'you');
 	readonly canSave = computed(() => this.selectedId() !== null && !this.saving());
 
-	// Whether Save overwrites the open entry rather than filing a new one.
 	readonly writesBack = computed(
 		() => this.openItemId() !== null && this.selectedId() !== null && this.selectedId() === this.homeCollectionId(),
 	);
@@ -185,8 +177,7 @@ export class GameFileDialogComponent {
 		this.load();
 		this.timeControlStore.refresh();
 
-		// An effect rather than a call in the body: Angular writes an input after construction, so
-		// openItemId() read directly here would always be null.
+		// Effect: inputs are set after construction, so the constructor would read null.
 		let located: number | null = null;
 		effect(() => {
 			const itemId = this.openItemId();
@@ -218,7 +209,6 @@ export class GameFileDialogComponent {
 					const type = ITEM_TYPES_BY_KIND[folder.kind].includes(itemType) ? itemType : this.defaultTypeFor(folder.kind);
 					this.itemType.set(type);
 
-					// The constructor loads the Library, so only another shelf needs a reload.
 					if (folder.kind !== 'LIBRARY') {
 						this.load();
 					}
@@ -230,7 +220,7 @@ export class GameFileDialogComponent {
 	}
 
 	toggleTimeMenu(event: Event): void {
-		// Without this the click reaches the document handler that closes what it just opened.
+		// Otherwise the click reaches the document handler that closes what it just opened.
 		event.stopPropagation();
 		this.tcOther.set(false);
 		this.tcOpen.update((open) => !open);
@@ -256,8 +246,7 @@ export class GameFileDialogComponent {
 		this.tcTyped.set((event.target as HTMLInputElement).value);
 	}
 
-	// Never an error: a name that cannot be read as a time control is kept as written, and the
-	// TimeControl tag is left out rather than guessed.
+	// An unreadable name is kept as written; TimeControl is left out, not guessed.
 	commitTimeControl(): void {
 		if (!this.tcOther()) {
 			return;
@@ -302,8 +291,6 @@ export class GameFileDialogComponent {
 		this.itemType.set(type);
 	}
 
-	// Applies immediately when a destination is already known (an open or already-filed entry);
-	// otherwise moves to the location tab, since a new analysis has nowhere to write yet.
 	applyData(event: Event): void {
 		event.preventDefault();
 
@@ -344,7 +331,7 @@ export class GameFileDialogComponent {
 			black: draft['second'] ?? '',
 		};
 
-		// The roster first, the form on top: an imported tag not asked about by the form survives.
+		// Roster first, form on top: an imported tag the form does not show survives.
 		const merged: Record<string, string> = { ...this.rosterOf(this.tree.headers()), ...edited };
 		const headers: Record<string, string> = {};
 		for (const [key, value] of Object.entries(merged)) {
@@ -354,8 +341,7 @@ export class GameFileDialogComponent {
 			}
 		}
 
-		// Carried across by hand: rosterOf only copies string values, so these object-valued tags
-		// would otherwise be dropped the first time anyone edited game data.
+		// rosterOf copies only strings; these object-valued tags are carried by hand.
 		const current = this.tree.headers();
 		return { ...(headers as GameHeaders), variant: current.variant, extra: current.extra };
 	}
@@ -496,7 +482,6 @@ export class GameFileDialogComponent {
 			},
 			error: (err: Error) => {
 				this.saving.set(false);
-				// Out of room is reported by the caller, so the dialog stays open.
 				if (this.cloud.reportFull(err)) {
 					this.closed.emit();
 					return;

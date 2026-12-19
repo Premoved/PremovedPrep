@@ -12,7 +12,7 @@ export class OpeningExplorerService {
 	private readonly http = inject(HttpClient);
 
 	openingTree(fen: string): Observable<OpeningTree> {
-		// HttpParams rather than string concatenation: a FEN contains characters that must be encoded.
+		// HttpParams: a FEN contains characters that must be encoded.
 		return this.http.get<OpeningTree>(`${environment.apiBaseUrl}/opening-tree`, {
 			params: new HttpParams().set('fen', fen),
 		});

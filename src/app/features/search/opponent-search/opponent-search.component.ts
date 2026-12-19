@@ -43,8 +43,6 @@ export type ResultPanel = 'games' | 'tree' | 'report';
 	selector: 'app-opponent-search',
 	standalone: true,
 	imports: [GameResultsComponent, DatePickerComponent, OpponentExplorerComponent, AdvancedReportComponent],
-	// The Advanced Report is built once per search and kept with the page; its cards can move the
-	// Player's Opening Tree to their position.
 	providers: [AdvancedReportCache, OpeningTreeLink],
 	templateUrl: './opponent-search.component.html',
 	styleUrl: './opponent-search.component.scss',
@@ -95,7 +93,6 @@ export class OpponentSearchComponent {
 	constructor() {
 		this.loadPreview();
 
-		// A card in the Advanced report asked for its position in the Player's Opening Tree.
 		effect(() => {
 			if (this.treeLink.target()) {
 				untracked(() => this.selectPanel('tree'));
@@ -117,8 +114,7 @@ export class OpponentSearchComponent {
 		{ id: 'report', label: 'Advanced report' },
 	];
 
-	// The tree and the report are created the first time they are opened, then kept: switching panels
-	// leaves each where it was, and the report is not built again.
+	// Created on first open, then kept: switching panels leaves each as it was.
 	readonly opened = signal<ReadonlySet<ResultPanel>>(new Set<ResultPanel>(['games']));
 
 	selectPanel(panel: ResultPanel): void {
@@ -153,7 +149,6 @@ export class OpponentSearchComponent {
 
 	private readonly foldRequested = signal(false);
 
-	// The Search button folds the search section away, so the results show; the round button brings it back.
 	searchAndFold(): void {
 		this.search();
 		if (this.hasResults()) {
@@ -301,7 +296,6 @@ export class OpponentSearchComponent {
 
 	private selectAllOnClick = false;
 
-	// With an opponent already picked, the first click selects the whole text, so typing replaces it.
 	onQueryFocus(input: HTMLInputElement): void {
 		if (this.picked()) {
 			this.selectAllOnClick = true;
@@ -398,8 +392,6 @@ export class OpponentSearchComponent {
 		this.prepareReport();
 	}
 
-	// Built in the background as soon as the opponent is known, so the Advanced report opens ready.
-	// Only when the repertoire can be read here: signed in, with the vault unlocked.
 	private prepareReport(): void {
 		const scope = this.scope();
 		if (scope && this.auth.isAuthenticated() && this.auth.unlockedHere()) {
@@ -465,7 +457,7 @@ export class OpponentSearchComponent {
 		}
 		this.loading.set(true);
 
-		// Guards against an older request's response landing after a newer load.
+		// An older response must not land after a newer load.
 		const request = ++this.loadRequestId;
 
 		this.api
@@ -539,7 +531,7 @@ function describe(player: PlayerSuggestion): string {
 	return parts.join(' · ');
 }
 
-// Strips the " · title · federation · rating" tail that `describe` appended to a picked suggestion.
+// Strips the " · title · federation · rating" tail added to a picked suggestion.
 function resolvableQuery(raw: string): string {
 	const [first] = raw.split('·');
 	return first.trim();

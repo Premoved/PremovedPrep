@@ -161,7 +161,6 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 	private siblingsOf?: number;
 
 	readonly stepTargets = computed<{ previous: number | null; next: number | null }>(() => {
-		// A game from a search: the results it was opened from are its collection.
 		const game = this.game();
 		if (game) {
 			const ids = this.sequence.read()?.ids ?? [];
@@ -203,10 +202,8 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 
 	readonly handleActive = signal(false);
 
-	// Below this pane width the board freezes and the pane scrolls.
 	private static readonly MIN_BOARD_PANE_PX = 370;
 
-	// First guess at the board pane's width, before the board has measured itself.
 	private static readonly BOARD_PANE_AT_MAX_PX = 767;
 
 	private dividerWidth(): number {
@@ -232,7 +229,7 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 	private draftTimer: ReturnType<typeof setTimeout> | null = null;
 	private draftRestored = false;
 
-	// Set once a draft write fails, so the notification is shown once rather than on every keystroke.
+	// Set once a draft write fails, so the notification shows once, not on every write.
 	private draftWriteFailed = false;
 
 	// Dirty work is written to this tab's draft slot; saving to the account clears it instead.
@@ -310,7 +307,6 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 			untracked(() => this.scheduleDraft());
 		});
 
-		// A board opened with nothing in the URL is this tab's own analysis, from where it left off.
 		effect(() => {
 			const board = this.board();
 			if (!board || this.draftRestored || this.game() || this.item()) {
@@ -337,7 +333,7 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 		});
 
 		effect(() => {
-			// A followed line shows other positions than the one the engine's arrows are for.
+			// A followed line shows other positions than the engine's arrows are for.
 			const engine = this.follow.isActive() ? [] : this.engine.boardShapes();
 			this.board()?.setAutoShapes([...engine, ...this.report.boardShapes()]);
 		});
@@ -415,7 +411,7 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 					board.refresh();
 					this.openAtPly(board);
 					this.tree.markSaved();
-					// Unsaved work this tab left on the same entry is newer than what the server holds.
+					// This tab's unsaved work on the entry wins over the server's copy.
 					this.restoreDraft(board, Number(id));
 					this.loadSiblings(detail.collectionId);
 
@@ -452,7 +448,6 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 			if (!target) {
 				return;
 			}
-			// Only on the way in: a save must not pull the cursor back.
 			if (reopen) {
 				this.openAtPly(target);
 				this.tree.markSaved();
@@ -530,7 +525,6 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 			confirmLabel: 'Save',
 			cancelLabel: 'Discard',
 		});
-		// Cross or Escape: stay, work remains unsaved.
 		if (answer === 'dismiss') {
 			return false;
 		}
@@ -560,7 +554,7 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 			this.collections.updateItem(itemId, pgn).subscribe({
 				next: () => {
 					this.tree.markSaved();
-					// A trunk's own moves may also be moves a model game plays, so the layer is re-read.
+					// A trunk's moves may also be a model game's, so the layer is re-read.
 					if (this.openItemType() === 'MAIN_LINE') {
 						this.refreshRepertoire(itemId);
 					}
@@ -636,10 +630,7 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 		this.publishOverlayBounds();
 	}
 
-	// A board opened from another page (a collection, a search, a report) was measured while the page was
-	// still settling, and the notation kept the room it took then, leaving the board smaller. Until the
-	// divider is moved, the split is worked out again from the start whenever the board pane grows taller
-	// or the page changes width, as on a board opened clean.
+	// Measured while the opening page settled: the notation width is recomputed once shown.
 	private relayoutObserver?: ResizeObserver;
 
 	private relayoutWhenTaller(mainEl: HTMLElement): void {

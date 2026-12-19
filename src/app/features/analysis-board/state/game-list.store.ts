@@ -6,7 +6,6 @@ import { AuthService } from '../../../core/services/auth.service';
 
 export type GameListStatus = 'idle' | 'loading' | 'ready' | 'error';
 
-// Stepping through moves asks only for the position it stops on.
 const POSITION_SETTLE_MS = 150;
 
 const ASCENDING_FIRST: ReadonlySet<GameSortKey> = new Set<GameSortKey>(['WHITE_NAME', 'BLACK_NAME', 'EVENT']);
@@ -36,14 +35,13 @@ export class GameListStore {
 
 	readonly isEmpty = computed(() => this._status() === 'ready' && this._rows().length === 0);
 
-	// Only the newest request may write the signals above.
 	private requestId = 0;
 
 	private settle: ReturnType<typeof setTimeout> | null = null;
 	private lastFen: string | null = null;
 
 	constructor() {
-		// Reads _active first and returns: a closed tab does not track the position.
+		// Reads _active first: a closed tab must not track the position.
 		effect(() => {
 			if (!this._active()) {
 				return;

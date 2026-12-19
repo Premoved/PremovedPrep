@@ -69,7 +69,6 @@ const MENU_FOOTPRINT = { width: 208, height: 132 };
 	host: {
 		'(document:click)': 'onDocumentClick($event)',
 		'(document:keydown.escape)': 'onEscape()',
-		// Ctrl+A / Ctrl+C / Ctrl+X / Ctrl+V / Delete, bound on the document.
 		'(document:keydown)': 'onShortcut($event)',
 	},
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -88,7 +87,7 @@ export class CollectionsPageComponent {
 	readonly kind = input.required<CollectionKind>();
 	readonly title = input('Collections');
 	readonly description = input('');
-	/** ?side=b in the address: the Black repertoire, so Back (in a collection, or the browser's) returns to it. */
+	/** ?side=b: the Black repertoire, so Back returns to it. */
 	readonly side = input<string | undefined>();
 
 	readonly icons = COLLECTION_ICONS;

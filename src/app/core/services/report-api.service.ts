@@ -9,8 +9,7 @@ import { CollectionApiService } from './collection-api.service';
 import { BookCollection } from '../report/repertoire-book';
 import { buildReportOffThread } from '../report/report-thread';
 
-// The overlay against the user's repertoire runs here, the only place it is readable; up to four
-// thousand games' movetext comes down the wire instead of a finished tree.
+// The overlay runs here, the only place the repertoire is readable.
 @Injectable({ providedIn: 'root' })
 export class ReportApiService {
 	private readonly http = inject(HttpClient);
@@ -18,7 +17,6 @@ export class ReportApiService {
 	private readonly baseUrl = `${environment.apiBaseUrl}/report`;
 
 	advanced(scope: OpponentScope): Observable<AdvancedReport> {
-		// Our colour is the opposite of the opponent's.
 		const ourColor: RepertoireColor = scope.color === 'b' ? 'w' : 'b';
 
 		return forkJoin({
@@ -49,8 +47,6 @@ export class ReportApiService {
 		return this.http.get<OpponentGames>(`${this.baseUrl}/opponent-games`, { params });
 	}
 
-	// One request per repertoire collection, usually already warm from the collections screen. The
-	// collections' names and icons come along, for the cards that link back to these main lines.
 	private trunks(
 		color: RepertoireColor,
 	): Observable<{ trunks: ItemDetail[]; collections: Map<number, BookCollection> }> {

@@ -43,7 +43,7 @@ export class AppPageComponent {
 	readonly releasesUrl = environment.desktopApp.releasesUrl;
 	readonly mobileReleasesUrl = environment.mobileApp.releasesUrl;
 
-	// Each from the latest release of its own repository: the desktop app and the mobile app are released apart.
+	// Desktop and mobile apps are released apart, each from its own repository.
 	readonly downloads: readonly Download[] = [environment.desktopApp, environment.mobileApp].flatMap((app) =>
 		app.builds.map((build) => ({
 			platform: build.platform,
@@ -58,8 +58,7 @@ export class AppPageComponent {
 	readonly released = computed(() => (this.access()?.stage ?? this.stage()) === 'LAUNCHED');
 	readonly mayDownload = computed(() => this.access()?.allowed === true);
 
-	// Downloads are open to everyone once the app is launched, signed in or not; before that, only to the
-	// accounts allowed to try it.
+	// Open to everyone once launched; before that, only to accounts allowed to try it.
 	readonly showContent = computed(() => this.released() || this.mayDownload());
 
 	readonly showcase: readonly Showcase[] = [

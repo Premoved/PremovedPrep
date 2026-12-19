@@ -4,12 +4,9 @@ import { AdvancedReport } from '../../../core/models/report.model';
 import { OpponentScope } from '../../../core/models/search.model';
 import { ReportApiService } from '../../../core/services/report-api.service';
 
-// Enough for both colours of the last few players; a report is a small tree.
 const KEPT_REPORTS = 6;
 
-// The reports of one page, keyed by scope: started in the background when a search runs, joined by
-// the Advanced report panel when it opens, and kept while the panels and the colour are switched.
-// One is built at a time: asking for another gives up the one still being built.
+// Reports of one page by scope: started with the search, joined by the panel.
 @Injectable()
 export class AdvancedReportCache {
 	private readonly api = inject(ReportApiService);
@@ -18,7 +15,6 @@ export class AdvancedReportCache {
 
 	private building: { readonly key: string; readonly giveUp: Subject<void> } | null = null;
 
-	/** The report for this scope: the one already built or being built, or a new build. */
 	load(scope: OpponentScope): Observable<AdvancedReport> {
 		const key = scopeKey(scope);
 		const held = this.kept.get(key);
@@ -27,7 +23,7 @@ export class AdvancedReportCache {
 		}
 
 		if (this.building) {
-			// Unsubscribes from the build: its request is aborted and its worker stopped.
+			// Unsubscribing aborts the request and stops the worker.
 			this.kept.delete(this.building.key);
 			this.building.giveUp.next();
 		}
@@ -62,7 +58,6 @@ export class AdvancedReportCache {
 		return report;
 	}
 
-	/** Starts the build without waiting for it; an error waits for the panel to report it. */
 	prefetch(scope: OpponentScope): void {
 		this.load(scope).subscribe({ error: () => undefined });
 	}

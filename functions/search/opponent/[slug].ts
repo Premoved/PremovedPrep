@@ -154,7 +154,7 @@ export const onRequestGet: PagesFunction = async (context) => {
 	});
 };
 
-// Only the trailing digits matter; the words in front can vary (old spelling, no spelling) and still resolve.
+// Only the trailing digits matter: the words in front may vary and still resolve.
 function idFromSlug(slug: string): number | null {
 	const match = /(\d+)$/.exec(slug);
 	if (!match) {

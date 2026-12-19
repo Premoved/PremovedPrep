@@ -92,7 +92,7 @@ export class SearchApiService {
 		params = withOptional(params, 'to', criteria.to);
 		params = withOptional(params, 'event', criteria.event);
 		params = withOptional(params, 'eco', criteria.eco);
-		// Repeatable parameters rather than comma-joined, which is what Spring reads back into a list.
+		// Repeated parameters, not comma-joined: what Spring reads back into a list.
 		for (const token of criteria.results) {
 			params = params.append('results', token);
 		}

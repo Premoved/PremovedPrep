@@ -57,7 +57,6 @@ export class AdvancedReportComponent {
 	private readonly api = inject(ReportApiService);
 	readonly viewport = inject(ViewportService);
 	private readonly tree = inject(MoveTreeStore);
-	// Usually already built in the background by the time this panel opens.
 	private readonly cache = inject(AdvancedReportCache, { optional: true });
 
 	readonly report = inject(ReportStore);
@@ -65,7 +64,6 @@ export class AdvancedReportComponent {
 
 	readonly scope = input<OpponentScope | null>(null);
 
-	// False while the panel is kept alive but hidden behind another one.
 	readonly active = input(true);
 
 	readonly board = viewChild<ChessBoardComponent>('board');
@@ -97,7 +95,6 @@ export class AdvancedReportComponent {
 
 	readonly hasTree = computed(() => this.status() === 'ready' && this.emptyReason() === null);
 
-	// Guards the fetch effect against re-running for the same scope.
 	private requested?: string;
 
 	constructor() {
@@ -135,8 +132,7 @@ export class AdvancedReportComponent {
 			untracked(() => this.report.syncToCursor());
 		});
 
-		// Drawn while hidden, the board was measured at zero size. A report that failed is tried
-		// again when its panel is opened again.
+		// Drawn while hidden, the board measured zero; a failed report retries when shown.
 		effect(() => {
 			const board = this.board();
 			if (!board || !this.active()) {
@@ -158,11 +154,10 @@ export class AdvancedReportComponent {
 		this.error.set(null);
 		this.status.set('loading');
 
-		// Answers at once when the background build has finished.
 		const report = this.cache ? this.cache.load(scope) : this.api.advanced(scope);
 		report.subscribe({
 			next: (data) => {
-				// A newer search may have replaced the scope while this one was building.
+				// A newer search may have replaced the scope meanwhile.
 				if (this.requested !== key) {
 					return;
 				}

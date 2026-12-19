@@ -1,6 +1,5 @@
 import { ItemSortKey, ItemSummary, ItemType } from '../models/collection.model';
 
-// The order the TYPE sorts group by, as the SQL CASE did.
 const TYPE_RANK: Readonly<Record<ItemSortKey, Partial<Record<ItemType, number>>>> = {
 	TYPE: { STUDY: 1, GAME: 2, MAIN_LINE: 1, MODEL_GAME: 2 },
 	TYPE_STUDY_FIRST: { STUDY: 1, GAME: 2, MAIN_LINE: 1, MODEL_GAME: 2 },
@@ -43,7 +42,7 @@ export function compareItems<T extends ItemSummary>(items: readonly T[], sort: I
 		const a = keyOf(left, sort);
 		const b = keyOf(right, sort);
 
-		// NULLS LAST, whichever way round the sort is.
+		// NULLS LAST in both directions.
 		if (a === null && b === null) {
 			return left.id - right.id;
 		}
@@ -83,7 +82,6 @@ function keyOf(item: ItemSummary, sort: ItemSortKey): string | number | null {
 		case 'BLACK_ELO':
 			return item.blackElo;
 
-		// The stored code, not the token: White wins, draws, Black wins, unknown sorts as absent.
 		case 'RESULT':
 			return resultRank(item.result);
 
@@ -92,7 +90,6 @@ function keyOf(item: ItemSummary, sort: ItemSortKey): string | number | null {
 		case 'ECO':
 			return item.eco;
 
-		// An entry with no moves sorts as absent rather than as shortest.
 		case 'MOVES':
 			return item.plyCount === 0 ? null : item.plyCount;
 

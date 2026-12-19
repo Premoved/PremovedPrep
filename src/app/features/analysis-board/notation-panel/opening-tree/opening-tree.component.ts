@@ -46,7 +46,6 @@ export class OpeningTreeComponent {
 	readonly isEmpty = computed(() => this.explorer.isEmpty());
 	readonly signedOut = computed(() => this.explorer.signedOut());
 
-	// Which side is about to move, and therefore which player in every reference game.
 	private readonly moverIsWhite = computed(() => {
 		const fen = this.explorer.totals().fen;
 		return fen ? activeColor(fen) === Color.WHITE : true;
@@ -80,8 +79,7 @@ export class OpeningTreeComponent {
 		return this.explorer.moves().map((move) => this.render(move, total, whiteMoves));
 	});
 
-	// Blurs first: the list re-renders for the new position and would destroy this button, moving
-	// focus to the panel. detail === 0 (keyboard activation) skips it, keeping the ring visible.
+	// Blur first, or re-rendering moves focus to the panel; keyboard (detail 0) keeps the ring.
 	play(row: RenderedMove, event: MouseEvent): void {
 		if (event.detail !== 0) {
 			(event.currentTarget as HTMLElement).blur();
@@ -117,7 +115,6 @@ export class OpeningTreeComponent {
 	}
 }
 
-// Whole percent, except where that would read as zero.
 function formatShare(percent: number): string {
 	if (percent >= 0.5) {
 		return `${Math.round(percent)}%`;
@@ -161,7 +158,6 @@ function referenceGame(game: TopGame | null, whiteIsMover: boolean): ReferenceGa
 	};
 }
 
-// Forenames are cut to an initial.
 function shortName(name: string): string {
 	const comma = name.indexOf(',');
 	if (comma < 0) {

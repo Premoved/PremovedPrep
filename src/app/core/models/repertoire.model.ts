@@ -31,7 +31,7 @@ export interface RepertoireTree {
 	readonly collectionId: number;
 	readonly color: 'w' | 'b' | null;
 	readonly modelGames: number;
-	/** How many model games reached this trunk. Lower than modelGames when a game shares no position. */
+	/** Lower than modelGames when a game shares no position. */
 	readonly linked: number;
 	readonly attachments: readonly RepertoireAttachment[];
 }

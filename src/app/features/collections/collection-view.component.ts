@@ -55,7 +55,6 @@ interface RenderedItem {
 	readonly itemType: ItemType;
 	readonly badge: string;
 	readonly number: number;
-	// Study and main-line badges are drawn in another colour; the row itself is the same for every type.
 	readonly altBadge: boolean;
 	readonly cells: readonly RenderedCell[];
 
@@ -132,7 +131,6 @@ function megabytes(bytes: number): string {
 	host: {
 		'(document:click)': 'onDocumentClick($event)',
 		'(document:keydown.escape)': 'onEscape()',
-		// Ctrl+A / Ctrl+C / Ctrl+X / Ctrl+V / Delete, bound on the document.
 		'(document:keydown)': 'onShortcut($event)',
 	},
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -152,7 +150,6 @@ export class CollectionViewComponent {
 
 	readonly collection = signal<CollectionSummary | null>(null);
 
-	// Back to the shelf the collection is on: the Library, or the Repertoire of its colour.
 	readonly backPath = computed(() => (this.kind() === 'REPERTOIRE' ? '/repertoire' : '/library'));
 	readonly backQuery = computed(() =>
 		this.kind() === 'REPERTOIRE' && this.collection()?.color === 'b' ? { side: 'b' } : null,
@@ -277,7 +274,6 @@ export class CollectionViewComponent {
 		return at !== -1 && at < this.rows().length - 1;
 	});
 
-	// On mobile the preview is a full-screen sheet; reserving its desktop width overflows the page.
 	readonly listGutterRight = computed(() =>
 		this.selected() && !this.viewport.isMobile() ? this.previewWidth() + LIST_GUTTER_PX : LIST_GUTTER_PX,
 	);
@@ -336,7 +332,7 @@ export class CollectionViewComponent {
 		this.loading.set(true);
 		this.error.set(null);
 
-		// Guards against an older request's response landing after a newer load.
+		// An older response must not land after a newer load.
 		const request = ++this.loadRequestId;
 
 		this.api.get(id).subscribe({
@@ -436,7 +432,7 @@ export class CollectionViewComponent {
 
 		this.resetSheet();
 
-		// Guards against an older request's response landing after a newer selection.
+		// The previous game stays until the next arrives, so the board never shows empty.
 		const request = ++this.selectRequestId;
 
 		this.api.getItem(row.id).subscribe({
@@ -631,7 +627,7 @@ export class CollectionViewComponent {
 			return;
 		}
 
-		// A quarter of the screen, or a flick: distance alone would ignore a fast short swipe.
+		// A quarter of the screen or a flick: distance alone would ignore a quick short swipe.
 		if (travelled > window.innerHeight / 4 || (travelled / elapsed > 0.5 && travelled > 40)) {
 			this.closePreview();
 			return;
@@ -972,7 +968,6 @@ export class CollectionViewComponent {
 
 	startDraft(): void {
 		this.closeMenu();
-		// A game unless asked otherwise: a study hides its moves until they are revealed.
 		const itemType: ItemType = this.kind() === 'LIBRARY' ? 'GAME' : this.availableTypes()[0];
 		this.draft.set({ itemType, white: '', black: '', pgn: '', fen: '' });
 	}
@@ -1022,7 +1017,6 @@ export class CollectionViewComponent {
 		} else {
 			pgn = EMPTY_PGN;
 		}
-		// Typed names win over a pasted file's own, as they would in Game data.
 		pgn = withTag(withTag(pgn, 'White', draft.white), 'Black', draft.black);
 
 		this.saving.set(true);

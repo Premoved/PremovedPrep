@@ -4,7 +4,6 @@ export type ClipboardScope = 'COLLECTIONS' | 'ITEMS';
 
 export interface ClipboardContents {
 	readonly scope: ClipboardScope;
-	/** True for Ctrl+C. False for Ctrl+X, where the originals are moved rather than duplicated. */
 	readonly copy: boolean;
 	readonly ids: readonly number[];
 	readonly label: string;

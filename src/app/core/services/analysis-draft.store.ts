@@ -1,13 +1,12 @@
 import { Injectable } from '@angular/core';
 
-// Per-tab id in sessionStorage; DRAFTS_KEY (localStorage) holds every tab's draft, keyed by this id.
+// Per-tab id in sessionStorage; DRAFTS_KEY (localStorage) holds every tab's draft by id.
 const TAB_KEY = 'premovedprep.board';
 
 const DRAFTS_KEY = 'premovedprep.drafts';
 
 const MAX_DRAFTS = 10;
 
-// Past this the tab keeps working, unsaved to storage.
 const MAX_PGN_BYTES = 200_000;
 
 export interface AnalysisDraft {
@@ -20,7 +19,7 @@ export interface AnalysisDraft {
 
 type Drafts = Record<string, AnalysisDraft>;
 
-// Not a save: nothing here reaches the server. Only guards against losing work on tab/browser close.
+// Not a save: nothing reaches the server; it only guards against losing work on close.
 @Injectable({ providedIn: 'root' })
 export class AnalysisDraftStore {
 	private id: string | null = null;
@@ -30,7 +29,6 @@ export class AnalysisDraftStore {
 		return id ? (this.all()[id] ?? null) : null;
 	}
 
-	/** Returns whether the draft was actually persisted; false means the work could still be lost. */
 	write(draft: AnalysisDraft): boolean {
 		const id = this.tabId();
 		if (!id || draft.pgn.length > MAX_PGN_BYTES) {
@@ -64,7 +62,6 @@ export class AnalysisDraftStore {
 			}
 			return this.id;
 		} catch {
-			// A browser that refuses storage still gets a board; it just will not be here tomorrow.
 			return null;
 		}
 	}
@@ -93,7 +90,7 @@ export class AnalysisDraftStore {
 			localStorage.setItem(DRAFTS_KEY, JSON.stringify(all));
 			return true;
 		} catch {
-			// Quota, or private mode. Losing the draft is bad; losing the board would be worse.
+			// Quota or private mode: losing the draft is bad, losing the board would be worse.
 			return false;
 		}
 	}

@@ -6,7 +6,6 @@ import { environment } from '../../../environments/environment';
 export class ArchiveNameService {
 	private readonly http = inject(HttpClient);
 
-	// Used before the server replies, and if it never does.
 	private static readonly FALLBACK = 'Database';
 
 	private readonly _shipped = signal<string | null>(null);
