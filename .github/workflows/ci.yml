@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Manual re-run.
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ github.workflow }}
   cancel-in-progress: true
 
 permissions:
@@ -17,7 +17,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v5
@@ -26,15 +26,20 @@ jobs:
           node-version: '24'
           cache: npm
 
-      # Clean install from package-lock.json.
       - run: npm ci
 
-      # Fail fast.
       - name: Formatting
-        run: npx prettier --check "src/**/*.{ts,scss,css}" "tools/*.mjs"
+        run: npm run check:format
 
       - name: Signal calls in templates
         run: npm run check:signals
+
+      - name: Bindings
+        run: npm run check:bindings
+
+      # The engine session under simulated freezes and timeouts.
+      - name: UCI session
+        run: npm run check:uci
 
       - name: Types (app)
         run: npx tsc -p tsconfig.app.json --noEmit
@@ -45,15 +50,24 @@ jobs:
       - name: Types (specs)
         run: npx tsc -p tsconfig.spec.json --noEmit
 
+      - name: Types (Pages Functions)
+        run: npm run check:functions
+
       - name: Lint
         run: npm run lint
 
       - name: Unit tests
         run: npm test -- --watch=false
 
-      # Template type-check and budgets; piece/sound assets are skipped in CI.
+      # Piece and board assets are skipped in CI.
       - name: Production build
         run: npm run build
+        env:
+          PREMOVEDPREP_SKIP_ASSETS: '1'
+
+      # The configuration Cloudflare Pages deploys.
+      - name: Production build (prep.premoved.com)
+        run: npm run build:premoved
         env:
           PREMOVEDPREP_SKIP_ASSETS: '1'
 
@@ -61,3 +75,17 @@ jobs:
       - name: Audit runtime dependencies
         run: npm audit --omit=dev --audit-level=high
         continue-on-error: true
+
+  # Cloudflare Pages builds main only when asked, so nothing ships before the checks pass.
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cloudflare Pages deploy hook
+        run: |
+          test -n "$HOOK" || { echo "Secret CLOUDFLARE_DEPLOY_HOOK is not set."; exit 1; }
+          curl -fsS -X POST "$HOOK"
+        env:
+          HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}

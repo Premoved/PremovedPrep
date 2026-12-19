@@ -202,8 +202,7 @@ function notFound(): Response {
 }
 
 function extraHead(profile: PlayerProfile, canonical: string, title: string, description: string): string {
-	const robots =
-		profile.archiveGames >= MIN_GAMES_TO_INDEX ? '' : '<meta name="robots" content="noindex, follow">';
+	const robots = profile.archiveGames >= MIN_GAMES_TO_INDEX ? '' : '<meta name="robots" content="noindex, follow">';
 
 	const jsonLd = JSON.stringify({
 		'@context': 'https://schema.org',
@@ -230,10 +229,12 @@ function prerendered(name: string, count: string, color: 'w' | 'b', games: Resul
 			const opponent = opponentCell(game, color);
 			const white = color === 'w' ? esc(game.white) : opponent;
 			const black = color === 'w' ? opponent : esc(game.black);
-			return `<tr><td>${white}</td><td>${black}</td>` +
+			return (
+				`<tr><td>${white}</td><td>${black}</td>` +
 				`<td class="c">${esc(game.result || '*')}</td><td class="c">${esc(game.eco ?? '')}</td>` +
 				`<td>${esc(game.event ?? '')}</td>` +
-				`<td class="c">${esc(game.date ?? (game.year ? String(game.year) : ''))}</td></tr>`;
+				`<td class="c">${esc(game.date ?? (game.year ? String(game.year) : ''))}</td></tr>`
+			);
 		})
 		.join('');
 

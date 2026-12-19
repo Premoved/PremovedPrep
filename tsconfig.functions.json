@@ -1,0 +1,11 @@
+/* Cloudflare Pages Functions: type-checked only, Cloudflare bundles them on deploy. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
+    "types": [],
+    "noEmit": true,
+    "noPropertyAccessFromIndexSignature": false
+  },
+  "include": ["functions/**/*.ts"]
+}
