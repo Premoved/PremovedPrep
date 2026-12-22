@@ -15,7 +15,7 @@ import {
 	viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, catchError, of, shareReplay } from 'rxjs';
+import { Observable, catchError, firstValueFrom, of, shareReplay } from 'rxjs';
 import { DEFAULT_FEN } from '../../core/chess/fen.util';
 import { composePgnFile } from '../../core/chess/pgn-file';
 import { PgnParserService } from '../../core/chess/pgn-parser.service';
@@ -45,6 +45,7 @@ import { LineFollowStore } from './state/line-follow.store';
 import { MoveTreeStore } from './state/move-tree.store';
 import { OpeningExplorerStore } from './state/opening-explorer.store';
 import { ReportStore } from './state/report.store';
+import { EntryVersionStore } from './state/entry-version.store';
 import { GameSequenceStore } from '../../core/services/game-sequence.store';
 
 @Component({
@@ -62,6 +63,7 @@ import { GameSequenceStore } from '../../core/services/game-sequence.store';
 		GamePreviewStore,
 		LineFollowStore,
 		ReportStore,
+		EntryVersionStore,
 	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -84,6 +86,7 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 	private readonly collections = inject(CollectionApiService);
 	private readonly router = inject(Router);
 	private readonly confirmDialog = inject(ConfirmService);
+	private readonly version = inject(EntryVersionStore);
 
 	// ?game=<id> opens a game from the archive.
 	readonly game = input<string | undefined>(undefined);
@@ -255,6 +258,7 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 				line: this.cursorLine(),
 				isStudy: this.tree.isStudy(),
 				itemId: this.openItemId(),
+				base: this.version.base(),
 				savedAt: Date.now(),
 			});
 			if (!kept) {
@@ -291,6 +295,10 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 			this.tree.goToLine(draft.line);
 			board.refresh();
 			this.tree.markDirty();
+			// The draft was edited over the version it was opened at, not over the one just read.
+			if (draft.base !== undefined) {
+				this.version.base.set(draft.base);
+			}
 			return true;
 		} catch {
 			// Unreadable: a shape from an older build. Better dropped than shown as an empty board.
@@ -300,6 +308,8 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 	}
 
 	constructor() {
+		this.version.reload = () => this.reloadEntry();
+
 		effect(() => {
 			this.tree.revision();
 			this.tree.currentNode();
@@ -401,27 +411,45 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 			if (!id || this.game() || !board || this.loadedItem === id) return;
 
 			this.loadedItem = id;
-
-			const layer = this.preloadRepertoire(Number(id));
-
-			this.collections.getItem(Number(id)).subscribe({
-				next: (detail) => {
-					const parsed = this.pgn.parse(detail.pgn);
-					this.tree.adopt(parsed.root, parsed.headers, detail.itemType === 'STUDY');
-					board.refresh();
-					this.openAtPly(board);
-					this.tree.markSaved();
-					// This tab's unsaved work on the entry wins over the server's copy.
-					this.restoreDraft(board, Number(id));
-					this.loadSiblings(detail.collectionId);
-
-					this.openItemType.set(detail.itemType);
-					if (detail.itemType === 'MAIN_LINE') {
-						this.applyRepertoire(layer, board, true);
-					}
-				},
-			});
+			this.openCloudItem(Number(id), board, true).catch(() => undefined);
 		});
+	}
+
+	private openCloudItem(id: number, board: ChessBoardComponent, keepDraft: boolean): Promise<void> {
+		const layer = this.preloadRepertoire(id);
+		return firstValueFrom(this.collections.getItem(id)).then((detail) => {
+			const parsed = this.pgn.parse(detail.pgn);
+			this.tree.adopt(parsed.root, parsed.headers, detail.itemType === 'STUDY');
+			board.refresh();
+			this.openAtPly(board);
+			this.tree.markSaved();
+			this.version.base.set(detail.updatedAt);
+			// This tab's unsaved work on the entry wins over the server's copy.
+			if (keepDraft) {
+				this.restoreDraft(board, id);
+			}
+			this.loadSiblings(detail.collectionId);
+
+			this.openItemType.set(detail.itemType);
+			if (detail.itemType === 'MAIN_LINE') {
+				this.applyRepertoire(layer, board, true);
+			}
+		});
+	}
+
+	/** Drops this board's unsaved work for the version saved elsewhere. */
+	private async reloadEntry(): Promise<void> {
+		const board = this.board();
+		const itemId = this.openItemId();
+		if (!board || itemId === null) {
+			return;
+		}
+		this.drafts.clear();
+		try {
+			await this.openCloudItem(itemId, board, false);
+		} catch (error) {
+			this.notify.error(error instanceof Error ? error.message : String(error));
+		}
 	}
 
 	private readonly openItemType = signal<ItemType | null>(null);
@@ -550,25 +578,23 @@ export class AnalysisBoardComponent implements AfterViewInit, OnDestroy {
 			annotator: headers.annotator ?? null,
 		});
 
-		return await new Promise<boolean>((resolve) => {
-			this.collections.updateItem(itemId, pgn).subscribe({
-				next: () => {
-					this.tree.markSaved();
-					// A trunk's moves may also be a model game's, so the layer is re-read.
-					if (this.openItemType() === 'MAIN_LINE') {
-						this.refreshRepertoire(itemId);
-					}
-					this.notify.info('Saved.');
-					resolve(true);
-				},
-				error: (err: Error) => {
-					if (!this.cloud.reportFull(err)) {
-						this.notify.error(err.message);
-					}
-					resolve(false);
-				},
-			});
-		});
+		try {
+			if ((await this.version.saveCloud(itemId, pgn)) === null) {
+				return false;
+			}
+		} catch (err) {
+			if (!this.cloud.reportFull(err)) {
+				this.notify.error(err instanceof Error ? err.message : String(err));
+			}
+			return false;
+		}
+		this.tree.markSaved();
+		// A trunk's moves may also be a model game's, so the layer is re-read.
+		if (this.openItemType() === 'MAIN_LINE') {
+			this.refreshRepertoire(itemId);
+		}
+		this.notify.info('Saved.');
+		return true;
 	}
 
 	@HostListener('window:keydown', ['$event'])

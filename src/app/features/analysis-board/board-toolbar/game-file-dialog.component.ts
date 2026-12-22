@@ -10,7 +10,7 @@ import {
 	signal,
 	untracked,
 } from '@angular/core';
-import { map, switchMap } from 'rxjs';
+import { firstValueFrom, map, switchMap } from 'rxjs';
 import { DEFAULT_FEN } from '../../../core/chess/fen.util';
 import { GameHeaders } from '../../../core/chess/game-headers';
 import { composePgnFile } from '../../../core/chess/pgn-file';
@@ -39,6 +39,7 @@ import { CloudStorageService } from '../../../core/services/cloud-storage.servic
 import { DatePickerComponent } from '../../../shared/date-picker/date-picker.component';
 import { CollectionIconComponent } from '../../collections/collection-icon.component';
 import { MoveTreeStore } from '../state/move-tree.store';
+import { EntryVersionStore } from '../state/entry-version.store';
 import { FormValidationDirective } from '../../../shared/form-validation/form-validation.directive';
 
 export type GameFilePanel = 'data' | 'location';
@@ -84,6 +85,7 @@ export class GameFileDialogComponent {
 	private readonly cloud = inject(CloudStorageService);
 	private readonly serializer = inject(PgnSerializerService);
 	private readonly tree = inject(MoveTreeStore);
+	private readonly version = inject(EntryVersionStore);
 	private readonly timeControlStore = inject(TimeControlsStore);
 
 	readonly panel = input<GameFilePanel>('data');
@@ -468,27 +470,33 @@ export class GameFileDialogComponent {
 		this.tree.setHeaders(headers);
 		this.saving.set(true);
 
-		const openItemId = this.openItemId();
-		const written =
-			this.writesBack() && openItemId !== null
-				? this.api.updateItem(openItemId, this.pgn(headers), this.itemType())
-				: this.api.createItem(collectionId, this.itemType(), this.pgn(headers));
+		void this.writeToCloud(collectionId, this.pgn(headers));
+	}
 
-		written.subscribe({
-			next: (item) => {
-				this.saving.set(false);
-				this.cloud.refresh();
-				this.saved.emit({ itemId: item.id, collectionId });
-			},
-			error: (err: Error) => {
-				this.saving.set(false);
-				if (this.cloud.reportFull(err)) {
-					this.closed.emit();
-					return;
-				}
-				this.notify.error(err.message);
-			},
-		});
+	private async writeToCloud(collectionId: number, pgn: string): Promise<void> {
+		const openItemId = this.openItemId();
+		try {
+			const item =
+				this.writesBack() && openItemId !== null
+					? await this.version.saveCloud(openItemId, pgn, this.itemType())
+					: await firstValueFrom(this.api.createItem(collectionId, this.itemType(), pgn));
+			if (item === null) {
+				// The user kept the other version: this one is not saved anywhere.
+				this.closed.emit();
+				return;
+			}
+			this.version.base.set(item.updatedAt);
+			this.cloud.refresh();
+			this.saved.emit({ itemId: item.id, collectionId });
+		} catch (err) {
+			if (this.cloud.reportFull(err)) {
+				this.closed.emit();
+				return;
+			}
+			this.notify.error(err instanceof Error ? err.message : String(err));
+		} finally {
+			this.saving.set(false);
+		}
 	}
 
 	private pgn(headers: GameHeaders): string {
